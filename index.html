@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حاسبة تقسيم الشبكات</title>
+<meta name="claude:search" content="حاسبة Subnetting بالعربية مع شرح الحل خطوة بخطوة وVLSM وIPv6 وتدريب وجدول سريع. بألوان سماوي وموف. IPv4 subnet calculator.">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b2a;--card:#17173f;--ink:#eef2ff;--sky:#bfe8ff;--mauve:#e4d4ff;--dark:#1c1446;--v:#8b4dff;--s:#38bdf8;box-sizing:border-box;color-scheme:dark;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Tajawal,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:14px}
+header svg{width:100%;display:block}h1{margin:4px 0;font-size:1.8rem;color:var(--s)}h2{font-size:1.2rem;margin:0 0 8px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+button{font:700 15px Tajawal,system-ui;border:0;border-radius:12px;padding:9px 14px;background:var(--mauve);color:var(--dark);cursor:pointer}
+nav button[aria-pressed=true]{background:var(--s)}
+.box{background:var(--card);border:1px solid #38386f;border-radius:18px;padding:14px;margin-bottom:14px}
+label{display:block;font-weight:700;margin-top:8px}
+input,select{width:100%;font:16px ui-monospace,monospace;direction:ltr;padding:10px;border-radius:12px;border:2px solid var(--v);background:var(--bg);color:var(--ink);margin-bottom:8px}
+.r{background:var(--sky);color:var(--dark);border-radius:14px;padding:10px 14px;margin-bottom:8px}
+.r:first-child{background:var(--mauve)}
+.r small{display:block}.r b{display:block;direction:ltr;text-align:right;font:700 19px ui-monospace,monospace;overflow-wrap:anywhere}
+.bits{direction:ltr;display:flex;gap:1px;margin-bottom:6px}
+.bits i{flex:1;text-align:center;font:normal 10px/22px ui-monospace,monospace;background:var(--mauve);color:var(--dark)}
+.bits i.n{background:var(--v);color:#fff}.bits i:nth-child(8n){margin-right:4px}
+li{margin-bottom:8px}bdi{font-weight:700;color:var(--s)}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;direction:ltr;font:13px ui-monospace,monospace;white-space:nowrap}
+th{background:var(--v);color:#fff}th,td{padding:7px 9px;text-align:left}tr:nth-child(even) td{background:#24245a}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:'＋';display:block;text-align:left;font-weight:800}details[open] summary:after{content:'－'}.r bdi{color:var(--dark);overflow-wrap:anywhere}.r.top{background:var(--mauve)}
+
+:root{--bg:#f6f4ff;--card:#fff;--ink:#1c1446;--s:#5b21b6;color-scheme:light}
+header{background:linear-gradient(#bfe8ff,#e4d4ff);margin:-14px -14px 0;padding:14px;border-radius:0 0 26px 26px}
+.box{border-color:#d9d0f5}nav button[aria-pressed=true]{background:#38bdf8}tr:nth-child(even) td{background:#eaf6ff}
+.r em{float:left;font-style:normal;font-weight:800;font-size:13px;background:#fff;color:#5b21b6;border-radius:20px;padding:2px 12px}
+summary:after,details[open] summary:after{content:none}
+.chips span{display:inline-block;background:var(--mauve);border-radius:20px;padding:3px 12px;margin:3px}
+.bt{direction:ltr;display:grid;grid-template-columns:70px repeat(8,1fr) 34px;gap:3px;text-align:center;font:700 12px/28px ui-monospace,monospace}
+.bt i{font-style:normal;border-radius:7px;background:var(--sky)}.bt i.n{background:var(--mauve)}.bt i.on{background:#0284c7;color:#fff}.bt i.n.on{background:#7c3aed}
+#steps{list-style:none;padding:0;counter-reset:k}
+#steps li{counter-increment:k;position:relative;padding:0 44px 12px 0;border-bottom:2px dashed #d9d0f5;margin-bottom:12px}
+#steps li:before{content:counter(k);position:absolute;right:0;top:0;width:32px;height:32px;line-height:32px;border-radius:50%;background:#7c3aed;color:#fff;text-align:center;font-weight:800}
+#steps .chips{direction:ltr}#steps .chips .hit{background:#7c3aed;color:#fff}
+.log{direction:ltr;background:#11132b;color:#d8f3dc;border-radius:14px;padding:12px;font:13px/1.6 ui-monospace,monospace;min-height:120px;max-height:240px;overflow:auto;white-space:pre-wrap}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;background:var(--sky);color:var(--dark);margin-bottom:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#e5e7eb;margin:8px 0}
+.bar .net{background:#2563eb}.bar .hst{background:#38bdf8}.bar .gw{background:#d97706;min-width:6px}.bar .bc{background:#7c3aed;min-width:6px}
+.topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}
+.node{padding:8px 12px;border-radius:12px;font:700 13px ui-monospace,monospace;border:2px solid #cbd5e1;background:#f8fafc;color:#1c1446}
+.node.on{background:#0284c7;border-color:#0284c7;color:#fff}
+.node.gw{background:#fef3c7;border-color:#d97706;color:#78350f}
+.arr{font-weight:800;color:#5b21b6}
+.gridHosts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.hcard{text-align:right;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:14px;padding:10px;color:#1c1446}
+.hcard.sel{border-color:#0284c7;background:#e0f2fe}
+.hcard small{display:block;color:#5b21b6;font-weight:700}
+.hcard b{display:block;direction:ltr;text-align:left;font:700 14px ui-monospace,monospace}
+.hcard .tag{display:inline-block;margin-top:4px;font-size:11px;padding:1px 8px;border-radius:99px;background:#e4d4ff;color:#1c1446}
+.noteBox{background:#f8fafc;border-right:4px solid #7c3aed;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+</style></head><body><main>
+<header>
+<svg viewBox="0 0 360 190" role="img" aria-label="راوتر مبتسم متصل بحاسوب وهاتف">
+<g fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6 6"><path d="M110 135Q80 150 60 105M250 135Q290 150 308 110"/></g>
+<g fill="none" stroke="#6d3fd6" stroke-width="5" stroke-linecap="round"><path d="M130 100V55M230 100V55"/><path d="M162 62q18-18 36 0M148 45q32-32 64 0M135 28q45-42 90 0" stroke="#38bdf8"/></g>
+<rect x="105" y="95" width="150" height="70" rx="22" fill="#8b4dff"/>
+<g fill="#fff"><circle cx="155" cy="122" r="7"/><circle cx="205" cy="122" r="7"/></g>
+<path d="M162 138q18 15 36 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<g fill="#17173f" stroke="#bfe8ff" stroke-width="4"><rect x="20" y="60" width="72" height="45" rx="6"/><rect x="292" y="50" width="34" height="60" rx="7"/><path d="M10 113h92"/></g>
+<text x="180" y="185" text-anchor="middle" font-size="15" fill="#1c1446">192.168.1.1</text></svg>
+<h1>قسّم شبكتك وافهم الحل</h1>
+<p><bdi dir="ltr">Eng_Almontaser Motamed</bdi></p>
+<div>أدخل العنوان والقناع، وستظهر النتيجة مع خطوات حلها.</div>
+</header>
+<nav id="nav"></nav>
+<section id="t0">
+<div class="box"><label for="ip">IP Address</label><input id="ip" value="192.168.10.77">
+<label for="px">Prefix أو Subnet Mask</label><input id="px" value="/26">
+<p>تقدر تكتب <bdi dir="ltr">/26</bdi> أو <bdi dir="ltr">26</bdi> أو القناع كاملًا.</p><button id="rnd">مثال عشوائي</button> <button id="copy">نسخ النتيجة</button></div>
+<p id="err" role="alert"></p>
+<div id="out"><div class="box" id="res"></div><div class="box" id="bin"></div><div class="box"><h2>من أين جاءت الأرقام؟</h2><p id="btxt"></p><div class="bt" id="bt"></div><p>عنوان الشبكة: بتات الأجهزة كلها 0. عنوان البث: بتات الأجهزة كلها 1.</p></div>
+<div class="box"><h2>الحل السريع (Magic Number)</h2><ol id="steps"></ol></div></div>
+</section>
+<section id="t1" hidden><div class="box"><h2>VLSM</h2><label for="need">عدد الأجهزة لكل قسم من شبكة الحاسبة</label><input id="need" value="100, 50, 20, 2"><p id="verr"></p><div class="wrap"><table><thead><tr><th>Hosts</th><th>Network</th><th>First</th><th>Last</th><th>Broadcast</th></tr></thead><tbody id="vrows"></tbody></table></div></div></section>
+<section id="t2" hidden><div class="box"><h2>IPv6</h2><label for="a6">العنوان</label><input id="a6" value="2001:db8::"><label for="p6">البادئة الأصلية</label><input id="p6" type="number" value="48"><label for="s6">البادئة الجديدة</label><input id="s6" type="number" value="64"><p id="err6"></p><p id="count6"></p><div class="wrap"><table><thead><tr><th>#</th><th>Network</th><th>Last address</th></tr></thead><tbody id="rows6"></tbody></table></div></div></section>
+<section id="t3" hidden><div class="box"><h2>تدرّب</h2><p>ما عنوان الشبكة (Network ID) لهذا العنوان؟</p><p><bdi id="q" dir="ltr"></bdi></p><input id="ans" aria-label="إجابتك"><button id="chk">تحقق</button> <button id="nxt">سؤال جديد</button><p id="fb" role="status"></p></div></section>
+<section id="t4" hidden><div class="box"><h2>جدول سريع</h2><div class="wrap"><table><thead><tr><th>Prefix</th><th>Mask</th><th>Hosts</th></tr></thead><tbody id="quick"></tbody></table></div></div></section>
+<section id="t5" hidden>
+<div class="box">
+  <div class="noteBox" id="subnetSummary"></div>
+  <h2>خريطة الشبكة ومحاكي الطرد (Ping)</h2>
+  <div class="badge" id="posBadge">ترتيبه داخل البلوك</div>
+  <div class="bar" aria-hidden="true">
+    <div class="net" style="width:6%"></div>
+    <div class="gw" style="width:4%"></div>
+    <div class="hst" style="width:84%"></div>
+    <div class="bc" style="width:6%"></div>
+  </div>
+  <p id="barLegend" style="font-size:13px"></p>
+
+  <div class="row2">
+    <div><label for="srcIp">المصدر (PC Source IP)</label><input id="srcIp" value="192.168.10.65"></div>
+    <div><label for="dstIp">الهدف (Target IP أو URL)</label><input id="dstIp" value="192.168.10.120"></div>
+  </div>
+  <div class="row2">
+    <div><label for="pingCount">عدد الطرود</label><input id="pingCount" type="number" min="1" max="10" value="4"></div>
+    <div><label for="gwMode">افتراض بوابة الراوتر (GW)</label>
+      <select id="gwMode"><option value="first">أول عنوان قابل للاستخدام (First Host)</option><option value="last">آخر عنوان قابل للاستخدام (Last Host)</option></select>
+    </div>
+  </div>
+  <button id="runPing">أرسل طرد</button> <button id="stopPing">إيقاف</button> <button id="clearPing">مسح السجل</button>
+
+  <div class="topo" id="topoBox">
+    <span class="node on" id="nSrc">PC المصدر</span>
+    <span class="arr">→</span>
+    <span class="node" id="nSw">Switch (L2)</span>
+    <span class="arr">→</span>
+    <span class="node gw" id="nGw">Router (GW)</span>
+  </div>
+  <p id="pathExplain" style="font-size:14px;font-weight:700"></p>
+
+  <div id="pingStatus" class="badge">جاهز</div>
+  <div class="log" id="pingLog"></div>
+  <p style="font-size:13px;opacity:.85;margin-top:8px">نظرياً وعملياً: المتصفح لا يرسل ICMP حقيقياً؛ يُحسب هنا الانتماء للـ Subnet ومسار L2/L3 والـ TTL، وعند إدخال رابط <code>http/https</code> يُجرى اختبار وصول حقيقي عبر <code>fetch</code>.</p>
+</div>
+
+<div class="box">
+  <h2>منشئ الشبكة الحية (LAN Builder)</h2>
+  <div class="badge" id="lanBadge">0 جهاز من 0</div>
+  <p id="lanMeta" style="font-size:13px"></p>
+  <div class="row2">
+    <div><label for="lanSearch">بحث برقم أو IP أو اسم</label><input id="lanSearch" placeholder="مثال: 77 أو PC-Admin"></div>
+    <div><label for="lanPage">نطاق العناوين</label><select id="lanPage"></select></div>
+  </div>
+  <p style="font-size:13px">اضغط على أي بطاقة جهاز لتسميتها أو حفظها؛ ويمكنك تحديدها كـ Source أو Target لاختبار الطرد.</p>
+  <div class="gridHosts" id="lanGrid"></div>
+  <div id="hostEditor" class="box" style="margin-top:12px;margin-bottom:0" hidden>
+    <h2 id="editTitle">تسمية جهاز</h2>
+    <label for="hostLabel">اسم الجهاز (مثال: PC-Admin أو Printer)</label>
+    <input id="hostLabel" placeholder="PC-Admin">
+    <label for="hostRole">الدور الشبكي</label>
+    <select id="hostRole"><option value="Workstation">Workstation</option><option value="Server">Server</option><option value="Printer">Printer</option><option value="AP / IoT">AP / IoT</option></select>
+    <button id="saveHost">حفظ الجهاز</button> <button id="setSrcBtn">جعله Source</button> <button id="setDstBtn">جعله Target</button>
+  </div>
+</div>
+</section>
+<footer style="text-align:center;padding:12px"><bdi dir="ltr">Eng_Almontaser Motamed</bdi></footer>
+</main><script>
+const $=id=>document.getElementById(id);
+const str=n=>[24,16,8,0].map(b=>(n>>>b)&255).join('.');
+const mask=p=>p?(0xffffffff<<(32-p))>>>0:0;
+const num=t=>{const a=t.trim().split('.');return a.length===4&&a.every(x=>/^\d{1,3}$/.test(x)&&+x<256)?a.reduce((n,x)=>n*256+ +x,0):null};
+function calc(net,p){const size=2**(32-p),last=(net+size-1)>>>0,sm=p>30;return{first:sm?net:(net+1)>>>0,end:sm?last:(last-1)>>>0,hosts:sm?size:size-2,size,last,bc:sm?'—':str(last)}}
+function read(){
+  let [a,x]=$('ip').value.split('/');x=(x??$('px').value).trim().replace('/','');
+  let p=/^\d{1,2}$/.test(x)?+x:-1;
+  if(p<0){const m=num(x);for(let i=0;i<=32;i++)if(mask(i)===m)p=i}
+  const ip=num(a);
+  return ip===null||p<0||p>32?null:{ip,p,net:(ip&mask(p))>>>0};
+}
+let text='';
+function draw(){
+  const d=read();$('out').hidden=!d;$('err').textContent=d?'':'تأكد من العنوان والقناع، مثل 10.0.0.5 و /24';
+  vlsm();if(!d)return;
+  const {ip,p,net}=d,c=calc(net,p);
+  const rows=[['Usable Range',str(c.first)+' - '+str(c.end)],['Network ID',str(net)],['Broadcast',c.bc],['Usable Hosts',c.hosts],['Subnet Mask',str(mask(p))],['Wildcard Mask',str(~mask(p)>>>0)],['CIDR','/'+p]];
+  text=rows.map(r=>r.join(': ')).join('\n');
+  $('bin').innerHTML=[['IP',ip],['Mask',mask(p)],['Network',net]].map(([k,v])=>`<div>${k}</div><div class="bits">${[...v.toString(2).padStart(32,'0')].map((b,i)=>`<i class="${i<p?'n':''}">${b}</i>`).join('')}</div>`).join('');
+  const f=ip>>>24,g=(ip>>>16)&255;
+  const kind=f===10||(f===172&&g>=16&&g<32)||(f===192&&g===168)?'Private':f===127?'Loopback':f===169&&g===254?'Link-local':f>=224?'Multicast / Reserved':'Public';
+  const chips=['Class '+(f<128?'A':f<192?'B':f<224?'C':f<240?'D':'E'),kind,'Host bits '+(32-p),'Total '+2**(32-p)];
+  const o=p?Math.ceil(p/8)-1:0,sh=24-o*8,m=(mask(p)>>>sh)&255,bl=256-m,start=(net>>>sh)&255;
+  const ord=['الأول','الثاني','الثالث','الرابع'];
+  const s=[
+    `الـ <bdi dir="ltr">/${p}</bdi> معناها ${p} بت للشبكة (<bdi dir="ltr">Network</bdi>) و${32-p} بت للأجهزة (<bdi dir="ltr">Host</bdi>). فالقناع <bdi dir="ltr">Subnet Mask = ${str(mask(p))}</bdi>`,
+    `نشوف الأوكتت اللي الماسك فيه مو 255 ولا 0، هذا الـ <bdi dir="ltr">Interesting Octet</bdi>. هنا هو الأوكتت ${ord[o]} وقيمته في الماسك <bdi dir="ltr">${m}</bdi>.`,
+    `الـ <bdi dir="ltr">Magic Number (Block Size)</bdi> = <bdi dir="ltr">256 - ${m} = ${bl}</bdi>. يعني الشبكات تمشي بقفزات <bdi dir="ltr">${bl}</bdi>:`,
+    `الأوكتت ${ord[o]} في الـ <bdi dir="ltr">IP</bdi> قيمته <bdi dir="ltr">${(ip>>>sh)&255}</bdi>. أكبر قفزة ما تتعداه هي <bdi dir="ltr">${start}</bdi>، فـ <bdi dir="ltr">Network ID = ${str(net)}</bdi>${o<3?' (والأوكتتات اللي بعده تصير 0).':''}`,
+    p>30?'في <bdi dir="ltr">/31</bdi> و<bdi dir="ltr">/32</bdi> لا يوجد عنوان بث (<bdi dir="ltr">Broadcast</bdi>) بالمعنى المعتاد.':`الشبكة اللي بعدها تبدأ عند <bdi dir="ltr">${start+bl}</bdi>، فـ <bdi dir="ltr">Broadcast</bdi> = اللي قبلها بواحد: <bdi dir="ltr">${start+bl-1}</bdi>${o<3?' والأوكتتات بعده 255 ← ':''} <bdi dir="ltr">${c.bc}</bdi>`,
+    p>30?`نطاق العناوين من <bdi dir="ltr">${str(c.first)}</bdi> إلى <bdi dir="ltr">${str(c.end)}</bdi>`:`أول جهاز = <bdi dir="ltr">Network + 1 = ${str(c.first)}</bdi>، وآخر جهاز = <bdi dir="ltr">Broadcast - 1 = ${str(c.end)}</bdi>`,
+    p>30?`عدد العناوين: <bdi dir="ltr">2^${32-p} = ${c.hosts}</bdi>`:`عدد الأجهزة = <bdi dir="ltr">2^${32-p} - 2 = ${c.hosts}</bdi>. نطرح 2 لأن الـ <bdi dir="ltr">Network</bdi> والـ <bdi dir="ltr">Broadcast</bdi> ما ينعطون لأجهزة.`
+  ];
+  const from=Math.max(0,Math.min(start-bl*3,256-bl*8));
+  s[2]+='<div class="chips">';for(let n=from;n<256&&n<from+bl*8;n+=bl)s[2]+=`<span class="${n===start?'hit':''}">${n}</span>`;s[2]+='</div>';
+  $('steps').innerHTML=s.map(x=>`<li>${x}</li>`).join('');
+  $('btxt').textContent=`كل أوكتت 8 بتات ولكل بت قيمة. نجمع قيم البتات التي فيها 1. هذا الأوكتت رقم ${o+1}، وهو الذي يتغير فيه الحساب.`;
+  $('bt').innerHTML=['',128,64,32,16,8,4,2,1,'='].map(x=>`<span>${x}</span>`).join('')+[['IP',(ip>>>sh)&255],['Mask',m],['Network',start],['Broadcast',start+bl-1]].map(([k,n])=>`<span>${k}</span>`+[...n.toString(2).padStart(8,'0')].map((b,j)=>`<i class="${o*8+j<p?'n':''} ${b==='1'?'on':''}">${b}</i>`).join('')+`<span>${n}</span>`).join('');
+  const L=x=>`<bdi dir="ltr">${x}</bdi>`,bin=n=>n.toString(2).padStart(8,'0'),v=(ip>>>sh)&255,sm=p>30;
+  const why=[
+    sm?'في /31 و/32 تُحسب كل العناوين ضمن النطاق.':`أول جهاز = Network ID + 1 = ${L(str(c.first))}<br>آخر جهاز = Broadcast - 1 = ${L(str(c.end))}`,
+    `نطبّق AND بين العنوان والقناع في الأوكتت رقم ${o+1}:<br>${L(bin(v)+' = '+v)}<br>${L(bin(m)+' = '+m)}<br>${L(bin(start)+' = '+start)}<br>وما قبله يبقى كما هو وما بعده يصير 0، فالناتج ${L(str(net))}`,
+    sm?'لا يوجد عنوان بث بالمعنى المعتاد في /31 و/32.':`نجعل كل بتات الأجهزة 1، أو نحسب: ${L(start+' + '+bl+' - 1 = '+(start+bl-1))}<br>وما بعد هذا الأوكتت يصير 255، فالناتج ${L(c.bc)}`,
+    `بتات الأجهزة = ${L('32 - '+p+' = '+(32-p))}<br>عدد الأجهزة = ${L('2^'+(32-p)+(sm?'':' - 2')+' = '+c.hosts)}`,
+    `نضع ${p} بت بقيمة 1 من اليسار والباقي 0:<br>${L(mask(p).toString(2).padStart(32,'0').match(/.{8}/g).join('.'))}<br>وبالعشري ${L(str(mask(p)))}`,
+    `نطرح كل أوكتت في القناع من 255:<br>${L('255.255.255.255 - '+str(mask(p))+' = '+str(~mask(p)>>>0))}`,
+    `CIDR هو عدد البتات التي قيمتها 1 في القناع، وعددها ${p}، فنكتبه ${L('/'+p)}`];
+  $('res').innerHTML='<p>اضغط على أي نتيجة لترى طريقة حسابها.</p>'+rows.map(([k,x],i)=>`<details class="r${i?'':' top'}"><summary><em>كيف طلع؟</em><small>${k}</small><b>${x}</b></summary><p>${why[i]}</p></details>`).join('');
+  $('res').insertAdjacentHTML('beforeend','<div class="chips">'+chips.map(x=>`<span dir="ltr">${x}</span>`).join('')+'</div>');
+  syncNetMap(d,c);
+}
+function vlsm(){
+  const d=read(),list=$('need').value.split(/[,،\s]+/).filter(Boolean);
+  $('vrows').innerHTML='';$('verr').textContent='';
+  if(!d||!list.every(x=>/^\d+$/.test(x)&&+x>0)){$('verr').textContent='تأكد من عنوان الحاسبة وأعداد الأجهزة';return}
+  let next=d.net,r='';const end=d.net+2**(32-d.p);
+  for(const h of list.map(Number).sort((a,b)=>b-a)){
+    const bits=Math.ceil(Math.log2(h+2)),size=2**bits;
+    if(next+size>end){$('verr').textContent=`لا تتسع الشبكة لقسم فيه ${h} جهازًا ولا لما بعده`;break}
+    const c=calc(next,32-bits);r+=`<tr><td>${h}</td><td>${str(next)}/${32-bits}</td><td>${str(c.first)}</td><td>${str(c.end)}</td><td>${c.bc}</td></tr>`;next+=size;
+  }
+  $('vrows').innerHTML=r;
+}
+const rand=n=>Math.floor(Math.random()*n);
+const sample=()=>[`192.168.${rand(256)}.${rand(254)+1}`,24+rand(7)];
+let qa;
+function ask(){const [a,p]=sample();$('q').textContent=a+'/'+p;qa=str((num(a)&mask(p))>>>0);$('ans').value='';$('fb').textContent=''}
+$('chk').onclick=()=>$('fb').textContent=$('ans').value.trim()===qa?'إجابة صحيحة':'غير صحيحة، الجواب: '+qa;
+$('nxt').onclick=ask;
+$('rnd').onclick=()=>{const [a,p]=sample();$('ip').value=a;$('px').value='/'+p;draw()};
+$('copy').onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText(text);b.textContent='تم النسخ'}catch{b.textContent='تعذّر النسخ'}setTimeout(()=>b.textContent='نسخ النتيجة',1500)};
+['الحاسبة','VLSM','IPv6','تدرّب','جدول سريع','Ping'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',!i);
+b.onclick=()=>[...$('nav').children].forEach((x,j)=>{x.setAttribute('aria-pressed',j===i);$('t'+j).hidden=j!==i});$('nav').append(b)});
+for(let p=8;p<=30;p++)$('quick').innerHTML+=`<tr><td>/${p}</td><td>${str(mask(p))}</td><td>${(2**(32-p)-2).toLocaleString('en')}</td></tr>`;
+['ip','px','need'].forEach(i=>$(i).oninput=draw);
+function parse6(t){
+  const halves=t.trim().split('::');
+  if(halves.length>2)return null;
+  const [a,b]=halves.map(x=>x?x.split(':'):[]);
+  const gap=b?8-a.length-b.length:0;
+  if(b&&gap<1)return null;
+  const g=b?[...a,...Array(gap).fill('0'),...b]:a;
+  if(g.length!==8||!g.every(x=>/^[0-9a-f]{1,4}$/i.test(x)))return null;
+  return g.reduce((n,x)=>(n<<16n)|BigInt('0x'+x),0n);
+}
+function str6(n){
+  const g=[];
+  for(let i=7;i>=0;i--)g.push(Number((n>>BigInt(i*16))&0xffffn).toString(16));
+  let at=-1,len=1;
+  for(let i=0;i<8;i++){let j=i;while(g[j]==='0')j++;if(j-i>len){at=i;len=j-i}}
+  return at<0?g.join(':'):g.slice(0,at).join(':')+'::'+g.slice(at+len).join(':');
+}
+function draw6(){
+  $('rows6').innerHTML='';$('count6').textContent='';$('err6').textContent='';
+  const ip=parse6($('a6').value),p=Number($('p6').value),s=Number($('s6').value);
+  if(ip===null){$('err6').textContent='عنوان IPv6 غير صحيح، مثال: 2001:db8::';return}
+  if(!$('p6').value||!$('s6').value||!Number.isInteger(p)||!Number.isInteger(s)||p<0||s>128||s<p){$('err6').textContent='البادئة من 0 إلى 128، والجديدة لا تقل عن الأصلية';return}
+  const host=BigInt(128-p),base=(ip>>host)<<host,size=1n<<BigInt(128-s),total=1n<<BigInt(s-p);
+  const shown=total>256n?256:Number(total);
+  $('count6').textContent=`عدد الشبكات الفرعية: ${total.toLocaleString('en')}`+(total>256n?' (يُعرض أول 256)':'');
+  let r='';
+  for(let i=0;i<shown;i++){const net=base+BigInt(i)*size;r+=`<tr><td>${i+1}</td><td>${str6(net)}/${s}</td><td>${str6(net+size-1n)}</td></tr>`}
+  $('rows6').innerHTML=r;
+}
+['a6','p6','s6'].forEach(i=>$(i).addEventListener('input',draw6));
+draw6();
+
+const LAN_KEY='subnet_lan_devices_v1';
+let lanDevices=JSON.parse(localStorage.getItem(LAN_KEY)||'{}');
+let selectedHostIp=null,lastNetCtx=null;
+function getGw(c){return $('gwMode').value==='last'?c.end:c.first}
+function updateTopoPreview(){
+  const d=read();if(!d)return;
+  const c=calc(d.net,d.p),gw=getGw(c),m=mask(d.p);
+  const src=num($('srcIp').value),rawDst=$('dstIp').value.trim(),dst=num(rawDst);
+  $('nGw').textContent=`Router (GW): ${str(gw)}`;
+  if(src!==null&&dst!==null){
+    const same=((src&m)>>>0)===d.net&&((dst&m)>>>0)===d.net;
+    $('nSw').style.display='';
+    $('nGw').style.opacity=same?'0.55':'1';
+    $('pathExplain').textContent=same
+      ?'نفس الشبكة (Same Subnet): الطرد يمر عبر Switch (L2) مباشرة دون الحاجة للراوتر.'
+      :'شبكة مختلفة (Inter-VLAN / Routed): الطرد يمر عبر Switch ثم Default Gateway (L3) للترحيل.';
+  }else{
+    $('pathExplain').textContent='اختبار وصول خارجي (HTTP/HTTPS) عبر البوابة الافتراضية.';
+  }
+}
+function syncNetMap(d,c){
+  lastNetCtx={d,c};
+  const gw=getGw(c),offset=(d.ip-d.net)>>>0;
+  $('subnetSummary').innerHTML=`النتيجة: <bdi dir="ltr">${str(d.net)}/${d.p}</bdi> • <bdi dir="ltr">${str(gw)}</bdi> هو بوابة الراوتر (Gateway) • <bdi dir="ltr">${c.bc}</bdi> هو نداء البث العام.`;
+  $('posBadge').textContent=`ترتيبه #${offset} داخل البلوك`;
+  $('barLegend').innerHTML=`أزرق: Network (<bdi dir="ltr">${str(d.net)}</bdi>) • سماوي: أجهزة (<bdi dir="ltr">${c.hosts}</bdi>) • عنبري: GW (<bdi dir="ltr">${str(gw)}</bdi>) • بنفسجي: Broadcast (<bdi dir="ltr">${c.bc}</bdi>)`;
+  if(!num($('srcIp').value))$('srcIp').value=str(gw);
+  const usableCount=Math.max(0,c.end-c.first+1);
+  const chunk=24,pages=Math.max(1,Math.ceil(usableCount/chunk));
+  const curPage=Math.min(pages-1,Math.max(0,Number($('lanPage').value)||0));
+  $('lanPage').innerHTML=Array.from({length:pages},(_,i)=>{
+    const a=i*chunk,b=Math.min(usableCount-1,(i+1)*chunk-1);
+    return `<option value="${i}" ${i===curPage?'selected':''}>عناوين ${a} - ${b}</option>`;
+  }).join('');
+  const namedCount=Object.keys(lanDevices).filter(ipStr=>{
+    const n=num(ipStr);return n!==null&&n>=c.first&&n<=c.end;
+  }).length;
+  $('lanBadge').textContent=`${namedCount} مسمّى من ${c.hosts} جهاز`;
+  $('lanMeta').innerHTML=`الراوتر (GW): <bdi dir="ltr">${str(gw)}</bdi> • الأجهزة القابلة للربط: <bdi dir="ltr">${c.hosts}</bdi> • اضغط على بطاقة لتسميتها.`;
+  renderLanGrid(d,c,gw,curPage,chunk);
+  updateTopoPreview();
+}
+function renderLanGrid(d,c,gw,page,chunk){
+  const q=$('lanSearch').value.trim().toLowerCase();
+  const items=[];
+  const totalUsable=c.p>30?c.size:Math.max(0,c.end-c.first+1);
+  const startIdx=page*chunk,endIdx=Math.min(totalUsable,startIdx+chunk);
+  for(let i=startIdx;i<endIdx;i++){
+    const addr=(c.first+i)>>>0,ipStr=str(addr),meta=lanDevices[ipStr]||{};
+    const lbl=meta.label||(addr===gw?'Default Gateway':'Host #'+(i+1));
+    const role=meta.role||(addr===gw?'Gateway':'Workstation');
+    if(!q||ipStr.includes(q)||lbl.toLowerCase().includes(q)||role.toLowerCase().includes(q)){
+      items.push({addr,ipStr,lbl,role,isGw:addr===gw,custom:!!meta.label});
+    }
+  }
+  $('lanGrid').innerHTML=items.map(it=>`
+    <button type="button" class="hcard ${selectedHostIp===it.ipStr?'sel':''}" data-ip="${it.ipStr}">
+      <small>${it.isGw?'GW • '+it.role:it.role}</small>
+      <b>${it.ipStr}</b>
+      <span class="tag">${it.custom?'★ '+it.lbl:it.lbl}</span>
+    </button>
+  `).join('')||'<p style="opacity:.75">لا توجد أجهزة مطابقة للبحث.</p>';
+  [...$('lanGrid').querySelectorAll('.hcard')].forEach(btn=>{
+    btn.onclick=()=>{
+      selectedHostIp=btn.dataset.ip;
+      const meta=lanDevices[selectedHostIp]||{};
+      $('hostEditor').hidden=false;
+      $('editTitle').textContent=`تسمية الجهاز ${selectedHostIp}`;
+      $('hostLabel').value=meta.label||'';
+      $('hostRole').value=meta.role||'Workstation';
+      renderLanGrid(d,c,gw,page,chunk);
+    };
+  });
+}
+$('saveHost').onclick=()=>{
+  if(!selectedHostIp)return;
+  const label=$('hostLabel').value.trim(),role=$('hostRole').value;
+  if(label)lanDevices[selectedHostIp]={label,role};else delete lanDevices[selectedHostIp];
+  localStorage.setItem(LAN_KEY,JSON.stringify(lanDevices));
+  if(lastNetCtx)syncNetMap(lastNetCtx.d,lastNetCtx.c);
+};
+$('setSrcBtn').onclick=()=>{if(selectedHostIp){$('srcIp').value=selectedHostIp;updateTopoPreview();}};
+$('setDstBtn').onclick=()=>{if(selectedHostIp){$('dstIp').value=selectedHostIp;updateTopoPreview();}};
+['lanSearch','lanPage','gwMode'].forEach(id=>$(id).addEventListener('input',()=>{if(lastNetCtx)syncNetMap(lastNetCtx.d,lastNetCtx.c);}));
+['srcIp','dstIp'].forEach(id=>$(id).addEventListener('input',updateTopoPreview));
+
+let pingTimer=null,pingAbort=false;
+const logPing=m=>{$('pingLog').textContent+=m+'\n';$('pingLog').scrollTop=$('pingLog').scrollHeight};
+async function probeUrl(url){
+  const ctrl=new AbortController(),t0=performance.now(),timer=setTimeout(()=>ctrl.abort(),2500);
+  try{await fetch(url,{mode:'no-cors',cache:'no-store',signal:ctrl.signal});clearTimeout(timer);return{ok:true,ms:(performance.now()-t0).toFixed(1)};}
+  catch{clearTimeout(timer);return{ok:false,ms:null};}
+}
+$('stopPing').onclick=()=>{pingAbort=true;clearTimeout(pingTimer);$('pingStatus').textContent='متوقف'};
+$('clearPing').onclick=()=>{$('pingLog').textContent='';$('pingStatus').textContent='جاهز'};
+$('runPing').onclick=async()=>{
+  pingAbort=false;clearTimeout(pingTimer);
+  const d=read(),src=num($('srcIp').value),rawDst=$('dstIp').value.trim();
+  const count=Math.max(1,Math.min(10,parseInt($('pingCount').value,10)||4));
+  if(!d){$('pingStatus').textContent='تحقق من شبكة الحاسبة أولًا';return}
+  if(src===null){$('pingStatus').textContent='عنوان المرسل غير صحيح';return}
+  const isUrl=/^https?:\/\//i.test(rawDst),dst=isUrl?null:num(rawDst);
+  if(!isUrl&&dst===null){$('pingStatus').textContent='أدخل IP صحيحًا أو رابطًا يبدأ بـ http/https';return}
+  const m=mask(d.p),net=d.net,bc=(net|(~m>>>0))>>>0,c=calc(net,d.p),gw=getGw(c);
+  const sameNet=dst!==null&&((dst&m)>>>0)===net,srcSameNet=((src&m)>>>0)===net,ttl=sameNet?64:128;
+  updateTopoPreview();
+  $('pingLog').textContent='';$('pingStatus').textContent='جاري إرسال الطرود...';
+  const srcName=lanDevices[str(src)]?.label||str(src);
+  logPing(`PING ${rawDst} from ${srcName} (${str(src)}) | GW=${str(gw)}`);
+  if(!srcSameNet)logPing(`WARN: Source ${str(src)} is outside ${str(net)}/${d.p}`);
+  if(dst!==null){
+    if(dst===net)logPing(`INFO: ${rawDst} is Network ID`);
+    if(dst===bc)logPing(`INFO: ${rawDst} is Broadcast address`);
+    logPing(`PATH: ${sameNet?'Direct L2 Switch (Same Subnet)':'L2 -> GW ('+str(gw)+') -> L3 Routed'} | TTL=${ttl}`);
+  }
+  let sent=0,okCount=0;const rtts=[];
+  for(let i=1;i<=count;i++){
+    if(pingAbort)break;sent++;
+    if(isUrl){
+      const res=await probeUrl(rawDst);
+      if(res.ok){okCount++;rtts.push(+res.ms);logPing(`Reply from ${rawDst}: seq=${i} time=${res.ms} ms (HTTP reachability)`);}
+      else logPing(`Request timeout for ${rawDst}: seq=${i}`);
+    }else if(dst===net||dst===bc){
+      logPing(`No unicast reply from ${rawDst}: seq=${i} (Reserved subnet/broadcast address)`);
+    }else{
+      const baseMs=sameNet?1.8:17.5,ms=+(baseMs+(Math.random()*3.0)).toFixed(1);
+      okCount++;rtts.push(ms);
+      logPing(`Sim reply from ${rawDst}: seq=${i} ${sameNet?'L2-same-subnet':'L3-via-GW'} ttl=${ttl} time=${ms} ms`);
+    }
+    if(i<count&&!pingAbort)await new Promise(r=>{pingTimer=setTimeout(r,600)});
+  }
+  const loss=sent?Math.round(((sent-okCount)/sent)*100):0;
+  const avg=rtts.length?(rtts.reduce((a,b)=>a+b,0)/rtts.length).toFixed(1):'—';
+  logPing(`--- ${rawDst} ping statistics ---`);
+  logPing(`${sent} packets transmitted, ${okCount} received, ${loss}% packet loss, avg=${avg} ms`);
+  $('pingStatus').textContent=pingAbort?'متوقف':`اكتمل (${loss}% فقد)`;
+};
+draw();ask();
+</script></body></html>
